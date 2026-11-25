@@ -733,10 +733,10 @@ body.chips-in .chip:nth-child(4) { transition-delay: 0.54s; }
   overflow: hidden;
 }
 
-/* title left, category right */
+/* logo left, category right, on one line */
 .details-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: clamp(16px, 3vw, 48px);
   flex-wrap: wrap;
@@ -744,19 +744,22 @@ body.chips-in .chip:nth-child(4) { transition-delay: 0.54s; }
 
 .details-title {
   margin: 0;
-  font-family:  "Audiowide";
-  font-weight: 400;
-  font-size: clamp(30px, 4.8vw, 68px);
-  line-height: 1;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: var(--pink);
+  flex: 0 0 auto;
+  line-height: 0;
+}
+
+/* the wordmark SVG stands in for the retired Audiowide caps: same optical
+   height (Audiowide's cap height is 0.71em, so 0.71 × clamp(30px, 4.8vw, 68px)) */
+.details-mark {
+  display: block;
+  height: clamp(21.3px, 3.41vw, 48.3px);
+  width: auto;
 }
 
 .details-kicker {
   margin: 0;
   font-family: var(--mono);
-  font-size: clamp(10x, 0.8vw, 13px);
+  font-size: clamp(10px, 0.8vw, 13px);
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
