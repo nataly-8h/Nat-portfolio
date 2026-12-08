@@ -16,6 +16,10 @@
        ball travel with the page -->
   <canvas id="field" aria-hidden="true"></canvas>
 
+  <!-- the ball again, a whisper above the cards: the same pixel silhouette at
+       low alpha, so it reads through the white panels instead of vanishing -->
+  <canvas id="ghost" aria-hidden="true"></canvas>
+
   <section class="hero" id="hero">
     <div class="page">
     <header class="topbar">
@@ -274,27 +278,120 @@
     </div>
   </section>
 
-  <!-- experience and projects — three white panels, one accent each -->
+  <!-- experience and projects — white panels, one accent each -->
   <section class="work" id="work" aria-labelledby="work-title">
     <h2 class="visually-hidden" id="work-title">Experience and projects</h2>
 
     <div class="work-list">
-    <article class="panel panel--lime">
+    <article class="panel panel--pink panel--case" id="org-chart">
       <div class="panel-stack">
         <span class="panel-shadow" aria-hidden="true"></span>
 
         <div class="panel-card">
-          <p class="panel-label">01 — UX for Data Visualization</p>
-          <h3 class="panel-heading">Oracle Analytics.</h3>
-          <p class="panel-copy">
-            At Oracle, I worked as a UX Designer on data and analytics products, designing components and visualizations that made complex information easier to understand.
-From research and exploration to detailed design handoff, I collaborated with designers, product managers, and developers to bring ideas to life while maintaining a consistent experience across Oracle Cloud.
-          </p>
-          <ul class="panel-tags">
-            <li>Org Chart</li>
-            <li>Data Area UX</li>
-            <li>Documentation</li>
-          </ul>
+          <p class="panel-label">01 — Projects / Org Chart</p>
+
+          <div class="case-head">
+            <div class="case-head-copy">
+              <h3 class="case-title">Org Chart</h3>
+              <p class="case-copy">
+                Integrated a new Organization Chart visualization into Oracle
+                Analytics, defining its customization options and ensuring
+                consistency with Oracle's design system.
+              </p>
+              <ul class="panel-tags">
+                <li>UX Design</li>
+                <li>Data Viz</li>
+                <li>Oracle Analytics</li>
+              </ul>
+            </div>
+
+            <figure class="case-figure case-figure--hero">
+              <img
+                src="assets/img/org_values.svg"
+                alt="Org Chart nodes for Total Revenue, Cost Revenue, Gross Profit, Operating Income and Operating Expenses, with a dark-to-light colour bar legend."
+                width="789"
+                height="566"
+                decoding="async"
+              />
+            </figure>
+          </div>
+
+          <dl class="case-meta">
+            <div class="case-meta-item">
+              <dt>Role</dt>
+              <dd>Lead UX designer</dd>
+            </div>
+            <div class="case-meta-item">
+              <dt>Team</dt>
+              <dd>Oracle Analytics</dd>
+            </div>
+            <div class="case-meta-item">
+              <dt>Year</dt>
+              <dd>2024–2025</dd>
+            </div>
+            <div class="case-meta-item">
+              <dt>Scope</dt>
+              <dd>Settings, Properties, Edge Cases, Customization</dd>
+            </div>
+          </dl>
+
+          <section class="case-block">
+            <h4 class="case-label">Outcome</h4>
+            <p class="case-copy case-copy--flush">
+              Defined the visualization's architecture, settings, customization
+              options, and visual grammar. Delivered a comprehensive design
+              specification detailing its behavior and components, then
+              supported its development through ongoing collaboration and
+              communication with the engineering team throughout the year.
+            </p>
+            <figure class="case-figure case-figure--wide">
+              <img
+                src="assets/img/org_2.png"
+                alt="Oracle Analytics workbook with the Org Chart visualization selected, showing a product hierarchy from BizTech down to individual products."
+                width="1463"
+                height="825"
+                decoding="async"
+              />
+            </figure>
+          </section>
+
+          <section class="case-block">
+            <h4 class="case-heading"><span class="case-num">01</span>The Problem</h4>
+            <p class="case-copy case-copy--flush">
+              Create a new hierarchy visualization that supports four data
+              arrangements while remaining consistent with Oracle Analytics'
+              design system. These are four types of hierarchy inputs that will
+              produce the same Org Chart data visualization but would look very
+              different as a Table data visualization:
+            </p>
+            <figure class="case-figure case-figure--inputs">
+              <img
+                src="assets/img/org_inputs.png"
+                alt="The four hierarchy inputs — value hierarchy, level hierarchy, source and target, and column per level — shown as data lists and tables, beside the single Org Chart they all produce."
+                width="1384"
+                height="779"
+                decoding="async"
+              />
+            </figure>
+          </section>
+
+          <section class="case-block">
+            <h4 class="case-heading"><span class="case-num">02</span>Approach</h4>
+            <p class="case-copy case-copy--flush">
+              Through multiple iterations and review rounds with developers,
+              designers, and PMs, I gathered feedback and refined the solution to
+              meet both user needs and technical requirements.
+            </p>
+            <figure class="case-figure case-figure--anatomy">
+              <img
+                src="assets/img/org_anatomy.svg"
+                alt="Anatomy of an Org Chart node: the initials image, the colour bar, main and secondary text, conditional formatting, the expand-all control and the expand control for direct children."
+                width="885"
+                height="284"
+                decoding="async"
+              />
+            </figure>
+          </section>
         </div>
       </div>
     </article>
@@ -304,26 +401,6 @@ From research and exploration to detailed design handoff, I collaborated with de
 
         <div class="panel-card">
           <p class="panel-label">02 — Projects</p>
-          <h3 class="panel-heading">Placeholder heading for this panel.</h3>
-          <p class="panel-copy">
-            Placeholder copy. This is where a short paragraph about the work
-            would go — what the project was, what the role involved, and what
-            came out of it. Two or three lines is plenty.
-          </p>
-          <ul class="panel-tags">
-            <li>Placeholder</li>
-            <li>Placeholder</li>
-            <li>Placeholder</li>
-          </ul>
-        </div>
-      </div>
-    </article>
-    <article class="panel panel--pink">
-      <div class="panel-stack">
-        <span class="panel-shadow" aria-hidden="true"></span>
-
-        <div class="panel-card">
-          <p class="panel-label">03 — More</p>
           <h3 class="panel-heading">Placeholder heading for this panel.</h3>
           <p class="panel-copy">
             Placeholder copy. This is where a short paragraph about the work

@@ -1,3 +1,6 @@
 .DS_Store
 # agent sandbox state, not part of the site
 .pi/
+# local render previews from preview.sh
+preview-*.png
+.preview/

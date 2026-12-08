@@ -12,6 +12,12 @@
   const stack = document.getElementById("stack");
   const canvas = document.getElementById("field");
   const ctx = canvas.getContext("2d");
+
+  /* The ghost sits above the sections, so the same pixel ball can be repeated
+     at a whisper of its ink and read through the white cards. */
+  const ghostCanvas = document.getElementById("ghost");
+  const ghostCtx = ghostCanvas ? ghostCanvas.getContext("2d") : null;
+  const GHOST_ALPHA = 0.55;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ========================================================================
@@ -500,7 +506,7 @@
 
   const view = { w: 0, h: 0, dpr: 1, cell: 10 };
   const ball = { x: 0, y: 0, vx: 0, vy: 0 };
-  const pointer = { x: 0, y: 0, active: false, last: -1e9 };
+  const pointer = { x: 0, y: 0, active: false, down: false, last: -1e9 };
   const trail = [];
   const particles = [];
   const stars = [];
@@ -526,6 +532,12 @@
     canvas.width = Math.round(view.w * view.dpr);
     canvas.height = Math.round(view.h * view.dpr);
     ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+
+    if (ghostCanvas && ghostCtx) {
+      ghostCanvas.width = Math.round(view.w * view.dpr);
+      ghostCanvas.height = Math.round(view.h * view.dpr);
+      ghostCtx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+    }
 
     if (!ball.x) {
       ball.x = view.w * 0.5;
@@ -563,21 +575,36 @@
   function update(dt, now) {
     let target;
 
-    if (pointer.active && now - pointer.last < 4500) {
+    // while a finger is down the ball stays with it; a mouse pointer keeps a
+    // few seconds of grace before the ball drifts off on its own
+    if (pointer.down || (pointer.active && now - pointer.last < 4500)) {
       target = pointer;
     } else {
       target = idleTarget(now);
     }
 
     const pad = view.cell * 7;
-    const floorY = ballFloor();
 
-    // Keep the follow target on screen, then stop it at the wall.
+    // Coming back under the Oracle panel: the ball has been parked off-screen
+    // above it, so let it emerge from the lid instead of sweeping in from the
+    // top of the page.
+    const bounds = ballBounds();
+    if (
+      bounds.belowLid &&
+      bounds.ceilY > 0 &&
+      ball.y < bounds.ceilY - view.cell * 2
+    ) {
+      ball.y = bounds.ceilY + view.cell * 4;
+      ball.vy = 0;
+    }
+
+    // Keep the follow target on screen, then stop it at the wall (or let it
+    // loose below the Oracle panel).
     target = {
       x: Math.min(view.w - pad, Math.max(pad, target.x)),
       y: Math.min(view.h - pad, Math.max(pad, target.y)),
     };
-    if (floorY < view.h) target.y = Math.min(target.y, floorY);
+    target = clampToBands(target);
 
     // Springy follow — a little overshoot keeps it playful.
     const k = 120;
@@ -589,9 +616,10 @@
 
     ball.x = Math.min(view.w - pad, Math.max(pad, ball.x));
     ball.y = Math.min(view.h - pad, Math.max(pad, ball.y));
-    // the wall wins: once the page scrolls past it the ball leaves with the
-    // section instead of riding along into the next one
-    if (floorY < view.h) ball.y = Math.min(ball.y, floorY);
+    // the bounds win: the ball leaves with the section it belongs to instead of
+    // riding along into the next one
+    const bounded = clampToBands({ x: ball.x, y: ball.y });
+    ball.y = bounded.y;
 
     // Trail samples
     trailClock += dt;
@@ -668,27 +696,25 @@
     return (reduceMotion ? 8 : 11) * view.cell;
   }
 
-  function drawHalo(cx, cy) {
+  function drawHalo(cx, cy, target, alphaScale = 1) {
     const gx = snap(cx, view.cell);
     const gy = snap(cy, view.cell);
     const cell = view.cell;
 
     // squares butt up against each other: no gap in the lattice, and the light
     // steps down in bands as it gets further from the ball
-    drawSquareLight(ctx, gx, gy, haloRadius(), cell, cell, COLORS.base, (t, sx, sy, c) => {
+    drawSquareLight(target || ctx, gx, gy, haloRadius(), cell, cell, COLORS.base, (t, sx, sy, c) => {
       // the light runs all the way in: the ball's own dithered rim leaves gaps,
       // and an empty ring there read as black pixels hugging the ball
       if (bayerSkip(t, 0.8, sx, sy, c)) return 0;
-      if (t < 0.38) return 0.26;
-      if (t < 0.52) return 0.225;
-      if (t < 0.64) return 0.175;
-      if (t < 0.76) return 0.13;
-      if (t < 0.88) return 0.09;
-      return 0.055;
+      const band =
+        t < 0.38 ? 0.26 : t < 0.52 ? 0.225 : t < 0.64 ? 0.175 : t < 0.76 ? 0.13 : t < 0.88 ? 0.09 : 0.055;
+      return band * alphaScale;
     });
   }
 
-  function drawPixelBall(cx, cy, radius, alpha, angle, stretch, isTrail) {
+  function drawPixelBall(cx, cy, radius, alpha, angle, stretch, isTrail, target) {
+    const g = target || ctx;
     const gx = snap(cx, view.cell);
     const gy = snap(cy, view.cell);
     const cos = Math.cos(angle);
@@ -728,15 +754,16 @@
           else color = COLORS.dark;
         }
 
-        ctx.globalAlpha = cellAlpha;
-        ctx.fillStyle = color;
-        ctx.fillRect(gx + ox * view.cell, gy + oy * view.cell, view.cell, view.cell);
+        g.globalAlpha = cellAlpha;
+        g.fillStyle = color;
+        g.fillRect(gx + ox * view.cell, gy + oy * view.cell, view.cell, view.cell);
       }
     }
   }
 
   function draw(now) {
     ctx.clearRect(0, 0, view.w, view.h);
+    if (ghostCtx) ghostCtx.clearRect(0, 0, view.w, view.h);
 
     // ambient pixel dust — brightens as the ball passes by
     for (const s of stars) {
@@ -767,6 +794,12 @@
     }
 
     drawPixelBall(ball.x, ball.y, 4.6, 1, angle, stretch, false);
+
+    /* the glow alone, repeated above the cards: the ball itself stays behind
+       them, but the light it throws still lands on the white */
+    if (ghostCtx) {
+      drawHalo(ball.x, ball.y, ghostCtx, GHOST_ALPHA);
+    }
 
     for (const p of particles) {
       const life = 1 - p.age / p.life;
@@ -803,16 +836,42 @@
   }
 
   const infoSection = document.getElementById("info");
+  const detailsSection = document.getElementById("details");
 
-  /* A wall for the ball, in document coordinates: it cannot travel past the
-     bottom edge of the focus chips, so it never follows the cursor into the
-     section below. Measured by measureBallFloor() further down. */
+  /* Two bounds for the ball, both in document coordinates:
+
+     — the chips close the hero, so the ball cannot follow the cursor into the
+       info section;
+     — the Oracle panel is a lid. Once its bottom edge reaches the fold the
+       chips wall lets go and the ball is free again below that edge, roaming
+       behind the work cards and following the cursor there.
+
+     Measured by measureBallBounds() further down. */
   let ballFloorDoc = Infinity;
+  let ballCeilingDoc = Infinity;
 
-  function ballFloor() {
+  function ballBounds() {
     const scrollY = window.scrollY || window.pageYOffset || 0;
-    // keep the ball's whole body above the chips, not just its centre
-    return ballFloorDoc - scrollY - view.cell * 5.4;
+    const floorY = ballFloorDoc - scrollY;
+    const ceilY = ballCeilingDoc - scrollY;
+    // the lid is in play once the Oracle panel's bottom edge is at the fold
+    const belowLid = ceilY < view.h;
+    return { floorY, ceilY, belowLid };
+  }
+
+  /* In the hero the ball keeps its whole body above the chips; under the lid it
+     keeps its whole body below the Oracle panel. */
+  function clampToBands(target) {
+    const { floorY, ceilY, belowLid } = ballBounds();
+    const cell = view.cell;
+
+    if (!belowLid) {
+      const wall = floorY - cell * 5.4;
+      if (wall < view.h) target.y = Math.min(target.y, wall);
+    } else if (ceilY > 0) {
+      target.y = Math.max(target.y, ceilY + cell * 3);
+    }
+    return target;
   }
 
   let lastTime = performance.now();
@@ -853,12 +912,38 @@
     pointer.last = performance.now();
   }
 
+  /* A finger dragging the page never keeps a hover: the browser cancels the
+     pointer as soon as the gesture becomes a scroll. Touch events keep coming
+     for the whole press, so the ball can follow the fingertip until it lifts. */
+  function trackTouch(e) {
+    const t = e.touches && e.touches[0];
+    if (!t) return;
+    pointer.x = t.clientX;
+    pointer.y = t.clientY;
+    pointer.active = true;
+    pointer.down = true;
+    pointer.last = performance.now();
+  }
+
+  function releaseTouch() {
+    pointer.down = false;
+  }
+
   window.addEventListener("pointermove", trackPointer, { passive: true });
 
   window.addEventListener("pointerdown", (e) => {
     trackPointer(e);
+    if (e.pointerType === "touch" || e.pointerType === "pen") pointer.down = true;
     burst(e.clientX, e.clientY);
   }, { passive: true });
+
+  window.addEventListener("pointerup", releaseTouch, { passive: true });
+  window.addEventListener("pointercancel", releaseTouch, { passive: true });
+
+  window.addEventListener("touchstart", trackTouch, { passive: true });
+  window.addEventListener("touchmove", trackTouch, { passive: true });
+  window.addEventListener("touchend", releaseTouch, { passive: true });
+  window.addEventListener("touchcancel", releaseTouch, { passive: true });
 
   window.addEventListener("resize", resize, { passive: true });
 
@@ -880,6 +965,18 @@
     ballFloorDoc = chipsEl.getBoundingClientRect().bottom + scrollY;
   }
 
+  /* The lid the ball comes back under: the dark Oracle panel. */
+  function measureBallCeiling() {
+    if (!detailsSection) return;
+    const scrollY = window.scrollY || window.pageYOffset || 0;
+    ballCeilingDoc = detailsSection.getBoundingClientRect().bottom + scrollY;
+  }
+
+  function measureBallBounds() {
+    measureBallFloor();
+    measureBallCeiling();
+  }
+
   /* The chip row sits below the fold, so it wakes up when it scrolls into view
      rather than on a timer. */
   if (chipsEl) {
@@ -898,12 +995,14 @@
     }
   }
 
-  measureBallFloor();
-  window.addEventListener("load", measureBallFloor);
-  window.addEventListener("resize", measureBallFloor, { passive: true });
-  if (document.fonts) document.fonts.ready.then(measureBallFloor);
-  if ("ResizeObserver" in window && chipsEl) {
-    new ResizeObserver(measureBallFloor).observe(chipsEl);
+  measureBallBounds();
+  window.addEventListener("load", measureBallBounds);
+  window.addEventListener("resize", measureBallBounds, { passive: true });
+  if (document.fonts) document.fonts.ready.then(measureBallBounds);
+  if ("ResizeObserver" in window) {
+    const boundsWatch = new ResizeObserver(measureBallBounds);
+    if (chipsEl) boundsWatch.observe(chipsEl);
+    if (detailsSection) boundsWatch.observe(detailsSection);
   }
 
   /* ------------------------------------------------------------------------
@@ -1200,7 +1299,7 @@
   /* ========================================================================
      7 — Panel corners
      ------------------------------------------------------------------------
-     The three work panels wear the same stepped corner as the info panel: one
+     The two work panels wear the same stepped corner as the info panel: one
      cut at the top-right, square everywhere else.
      ======================================================================== */
 
@@ -1231,7 +1330,10 @@
             w,
             h,
             cutX: w * frac.x,
-            cutY: h * frac.y,
+            // a long card (the case study grows with its figures) would shear
+            // an enormous diagonal off its corner, so the cut never grows past
+            // the horizontal one: the chamfer stays roughly square
+            cutY: Math.min(h * frac.y, w * frac.x),
             bottomCut: false,
           },
           cell
@@ -1249,4 +1351,15 @@
   window.addEventListener("load", stepPanelCorners);
   window.addEventListener("resize", stepPanelCorners, { passive: true });
   if (document.fonts) document.fonts.ready.then(stepPanelCorners);
+
+  /* The cards grow (lazy figures, wrapping text), and a clip-path measured
+     against an old height would slice the new copy off. Re-stamp whenever a
+     card changes size — clip-path never changes layout, so this cannot loop. */
+  if ("ResizeObserver" in window) {
+    const panelWatch = new ResizeObserver(stepPanelCorners);
+    for (const panel of workPanels) {
+      const card = panel.querySelector(".panel-card");
+      if (card) panelWatch.observe(card);
+    }
+  }
 })();
