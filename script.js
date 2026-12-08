@@ -12,12 +12,6 @@
   const stack = document.getElementById("stack");
   const canvas = document.getElementById("field");
   const ctx = canvas.getContext("2d");
-
-  /* The ghost sits above the sections, so the same pixel ball can be repeated
-     at a whisper of its ink and read through the white cards. */
-  const ghostCanvas = document.getElementById("ghost");
-  const ghostCtx = ghostCanvas ? ghostCanvas.getContext("2d") : null;
-  const GHOST_ALPHA = 0.55;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ========================================================================
@@ -533,12 +527,6 @@
     canvas.height = Math.round(view.h * view.dpr);
     ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
 
-    if (ghostCanvas && ghostCtx) {
-      ghostCanvas.width = Math.round(view.w * view.dpr);
-      ghostCanvas.height = Math.round(view.h * view.dpr);
-      ghostCtx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
-    }
-
     if (!ball.x) {
       ball.x = view.w * 0.5;
       ball.y = view.h * 0.5;
@@ -696,25 +684,27 @@
     return (reduceMotion ? 8 : 11) * view.cell;
   }
 
-  function drawHalo(cx, cy, target, alphaScale = 1) {
+  function drawHalo(cx, cy) {
     const gx = snap(cx, view.cell);
     const gy = snap(cy, view.cell);
     const cell = view.cell;
 
     // squares butt up against each other: no gap in the lattice, and the light
     // steps down in bands as it gets further from the ball
-    drawSquareLight(target || ctx, gx, gy, haloRadius(), cell, cell, COLORS.base, (t, sx, sy, c) => {
+    drawSquareLight(ctx, gx, gy, haloRadius(), cell, cell, COLORS.base, (t, sx, sy, c) => {
       // the light runs all the way in: the ball's own dithered rim leaves gaps,
       // and an empty ring there read as black pixels hugging the ball
       if (bayerSkip(t, 0.8, sx, sy, c)) return 0;
-      const band =
-        t < 0.38 ? 0.26 : t < 0.52 ? 0.225 : t < 0.64 ? 0.175 : t < 0.76 ? 0.13 : t < 0.88 ? 0.09 : 0.055;
-      return band * alphaScale;
+      if (t < 0.38) return 0.26;
+      if (t < 0.52) return 0.225;
+      if (t < 0.64) return 0.175;
+      if (t < 0.76) return 0.13;
+      if (t < 0.88) return 0.09;
+      return 0.055;
     });
   }
 
-  function drawPixelBall(cx, cy, radius, alpha, angle, stretch, isTrail, target) {
-    const g = target || ctx;
+  function drawPixelBall(cx, cy, radius, alpha, angle, stretch, isTrail) {
     const gx = snap(cx, view.cell);
     const gy = snap(cy, view.cell);
     const cos = Math.cos(angle);
@@ -754,16 +744,15 @@
           else color = COLORS.dark;
         }
 
-        g.globalAlpha = cellAlpha;
-        g.fillStyle = color;
-        g.fillRect(gx + ox * view.cell, gy + oy * view.cell, view.cell, view.cell);
+        ctx.globalAlpha = cellAlpha;
+        ctx.fillStyle = color;
+        ctx.fillRect(gx + ox * view.cell, gy + oy * view.cell, view.cell, view.cell);
       }
     }
   }
 
   function draw(now) {
     ctx.clearRect(0, 0, view.w, view.h);
-    if (ghostCtx) ghostCtx.clearRect(0, 0, view.w, view.h);
 
     // ambient pixel dust — brightens as the ball passes by
     for (const s of stars) {
@@ -794,12 +783,6 @@
     }
 
     drawPixelBall(ball.x, ball.y, 4.6, 1, angle, stretch, false);
-
-    /* the glow alone, repeated above the cards: the ball itself stays behind
-       them, but the light it throws still lands on the white */
-    if (ghostCtx) {
-      drawHalo(ball.x, ball.y, ghostCtx, GHOST_ALPHA);
-    }
 
     for (const p of particles) {
       const life = 1 - p.age / p.life;
