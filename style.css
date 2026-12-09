@@ -166,6 +166,31 @@ body.chips-in .chip:nth-child(2) { transition-delay: 0.18s; }
 body.chips-in .chip:nth-child(3) { transition-delay: 0.36s; }
 body.chips-in .chip:nth-child(4) { transition-delay: 0.54s; }
 
+/* --------------------------------------------------------------------------
+   Type scale
+   --------------------------------------------------------------------------
+   One ladder for every card on the page, in container units so it tracks the
+   card instead of the window. Biggest to smallest:
+
+     title      the card's own name          Audiowide
+     heading    a chapter inside the card    Audiowide / Audiowide
+     body       reading copy                 Jura
+     label      pink subtitles               Silkscreen
+     meta       the value under a label      Jura
+     chip       the small pale blocks        Jura
+     eyebrow    the category line            Space Mono / Silkscreen
+   -------------------------------------------------------------------------- */
+
+:where(.info-stack, .panel-stack) {
+  --t-title: clamp(26px, 3.7cqw, 52px);
+  --t-heading: clamp(18px, 2.05cqw, 31px);
+  --t-body: clamp(12px, 1.16cqw, 16.5px);
+  --t-label: clamp(12px, 1.06cqw, 16px);
+  --t-meta: clamp(11.5px, 1.02cqw, 15px);
+  --t-chip: clamp(11px, 0.95cqw, 13.5px);
+  --t-eyebrow: clamp(11px, 0.86cqw, 13px);
+}
+
 /* information section — same stacked-card language as the name, wide panel */
 .info {
   position: relative;
@@ -289,7 +314,7 @@ body.chips-in .chip:nth-child(4) { transition-delay: 0.54s; }
   margin: 0;
   font-family: var(--display);
   font-weight: 400;
-  font-size: clamp(16px, 2.05cqw, 29px);
+  font-size: var(--t-heading);
   line-height: 1.24;
   letter-spacing: 0.005em;
   max-width: 30ch;
@@ -337,7 +362,7 @@ body.chips-in .chip:nth-child(4) { transition-delay: 0.54s; }
   margin: 0 0 0.85em;
   font-family: "Jura", var(--mono);
   font-weight: 500;
-  font-size: clamp(11.5px, 1.12cqw, 16px);
+  font-size: var(--t-body);
   line-height: 1.55;
   color: rgba(0, 0, 0, 0.82);
 }
@@ -368,7 +393,7 @@ body.chips-in .chip:nth-child(4) { transition-delay: 0.54s; }
   margin: 0 0 0.9em;
   font-family: var(--mono);
   font-weight: 400;
-  font-size: clamp(11px, 0.92cqw, 14px);
+  font-size: var(--t-label);
   line-height: 1.1;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -381,7 +406,7 @@ body.chips-in .chip:nth-child(4) { transition-delay: 0.54s; }
 .info-mail {
   font-family: "Jura", var(--mono);
   font-weight: 600;
-  font-size: clamp(11px, 1.02cqw, 15px);
+  font-size: var(--t-meta);
   color: var(--ink);
   text-decoration: none;
   padding-bottom: 0.12em;
@@ -409,7 +434,7 @@ body.chips-in .chip:nth-child(4) { transition-delay: 0.54s; }
   padding: 0.42em 0.6em;
   font-family: "Jura";
   font-weight: bolder;
-  font-size: clamp(10px, 0.78cqw, 12.5px);
+  font-size: var(--t-chip);
   line-height: 1;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -485,7 +510,7 @@ body.chips-in .chip:nth-child(4) { transition-delay: 0.54s; }
 .info-year {
   font-family: var(--mono);
   font-weight: 400;
-  font-size: clamp(9px, 0.8cqw, 12px);
+  font-size: var(--t-eyebrow);
   line-height: 1.4;
   color: rgba(0, 0, 0, 0.58);
 }
@@ -494,7 +519,7 @@ body.chips-in .chip:nth-child(4) { transition-delay: 0.54s; }
   display: block;
   font-family: "Jura", var(--mono);
   font-weight: 600;
-  font-size: clamp(11.5px, 1.02cqw, 15px);
+  font-size: var(--t-meta);
   line-height: 1.3;
   color: var(--ink);
 }
@@ -504,7 +529,7 @@ body.chips-in .chip:nth-child(4) { transition-delay: 0.54s; }
   margin-top: 0.15em;
   font-family: "Jura", var(--mono);
   font-weight: 400;
-  font-size: clamp(10.5px, 0.94cqw, 14px);
+  font-size: var(--t-label);
   line-height: 1.3;
   color: rgba(0, 0, 0, 0.5);
 }
@@ -554,10 +579,7 @@ body.chips-in .chip:nth-child(4) { transition-delay: 0.54s; }
 
   .info-side { justify-content: flex-start; }
 
-  .info-statement {
-    font-size: clamp(16px, 4.7vw, 22px);
-    max-width: none;
-  }
+  .info-statement { max-width: none; }
 
   /* portrait on its own line, copy underneath at a readable size */
   .info-about {
@@ -568,7 +590,7 @@ body.chips-in .chip:nth-child(4) { transition-delay: 0.54s; }
   .info-portrait { width: clamp(120px, 42vw, 190px); }
 
   .info-copy { max-width: none; }
-  .info-copy p { font-size: 13px; line-height: 1.6; }
+  .info-copy p { line-height: 1.6; }
 
   .info-foot {
     grid-template-columns: minmax(0, 1fr);
@@ -586,11 +608,9 @@ body.chips-in .chip:nth-child(4) { transition-delay: 0.54s; }
 
   .info-side::before { display: none; }
 
-  .info-entry strong { font-size: 13px; }
-  .info-org { font-size: 12px; }
-  .info-year { font-size: 12px; }
-  .info-label { font-size: 12px; }
-  .info-chips li { font-size: 10.5px; }
+  /* the type scale already bottoms out at readable sizes on a phone */
+  .info-copy p { font-size: 13px; }
+  .info-statement { font-size: 20px; }
 }
 
 /* --------------------------------------------------------------------------
@@ -682,8 +702,8 @@ body.chips-in .chip:nth-child(4) { transition-delay: 0.54s; }
   max-width: 22ch;
   font-family: var(--display);
   font-weight: 400;
-  font-size: clamp(19px, 2.3vw, 36px);
-  line-height: 1.18;
+  font-size: var(--t-title);
+  line-height: 1.12;
 }
 
 .panel-copy {
@@ -691,7 +711,7 @@ body.chips-in .chip:nth-child(4) { transition-delay: 0.54s; }
   max-width: 58ch;
   font-family: "Jura", var(--mono);
   font-weight: 500;
-  font-size: clamp(12px, 1.06vw, 15.5px);
+  font-size: var(--t-body);
   line-height: 1.55;
   color: rgba(0, 0, 0, 0.78);
 }
@@ -711,7 +731,7 @@ body.chips-in .chip:nth-child(4) { transition-delay: 0.54s; }
   padding: 0.46em 0.68em;
   font-family: "Jura", var(--mono);
   font-weight: bolder;
-  font-size: clamp(11px, 0.98cqw, 13px);
+  font-size: var(--t-chip);
   line-height: 1;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -730,17 +750,18 @@ body.chips-in .chip:nth-child(4) { transition-delay: 0.54s; }
 /* the label opens in the accent with a rule under it, the way the case study
    does */
 .panel--case {
-  /* every pink label the panel renders itself, at the bio's own scale */
-  --label-size: clamp(11px, 0.92cqw, 14px);
 }
 
 .panel--case .panel-label {
+  /* the eyebrow is near-black in the file, over a pink rule that runs wider
+     than the words — #e35396, the shade the design uses for that line */
   padding-bottom: 0.35em;
-  border-bottom: 2px solid var(--accent);
+  padding-right: clamp(20px, 2.6vw, 46px);
+  border-bottom: 2px solid #e35396;
   font-family: "Space Mono", var(--mono);
-  font-size: var(--label-size);
+  font-size: var(--t-eyebrow);
   letter-spacing: 0.04em;
-  color: var(--accent);
+  color: #111111;
 }
 
 /* the case study is long, so the card keeps a tight rhythm: padding and gaps
@@ -776,7 +797,7 @@ body.chips-in .chip:nth-child(4) { transition-delay: 0.54s; }
   max-width: 12ch;
   font-family: var(--display);
   font-weight: 400;
-  font-size: clamp(24px, 3.3vw, 52px);
+  font-size: var(--t-title);
   line-height: 1.06;
   letter-spacing: 0.005em;
 }
@@ -786,7 +807,7 @@ body.chips-in .chip:nth-child(4) { transition-delay: 0.54s; }
   max-width: 58ch;
   font-family: "Jura", var(--mono);
   font-weight: 500;
-  font-size: clamp(11.5px, 1.12cqw, 16px);
+  font-size: var(--t-body);
   line-height: 1.55;
   color: rgba(0, 0, 0, 0.78);
 }
@@ -821,7 +842,7 @@ body.chips-in .chip:nth-child(4) { transition-delay: 0.54s; }
 .case-meta dt {
   font-family: var(--mono);
   font-weight: 400;
-  font-size: var(--label-size);
+  font-size: var(--t-label);
   line-height: 1.1;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -832,7 +853,7 @@ body.chips-in .chip:nth-child(4) { transition-delay: 0.54s; }
   margin: 0.6em 0 0;
   font-family: "Jura", var(--mono);
   font-weight: 500;
-  font-size: clamp(11.5px, 1.02cqw, 15px);
+  font-size: var(--t-meta);
   line-height: 1.4;
   color: rgba(0, 0, 0, 0.82);
 }
@@ -850,7 +871,7 @@ body.chips-in .chip:nth-child(4) { transition-delay: 0.54s; }
   margin: 0;
   font-family: var(--mono);
   font-weight: 400;
-  font-size: var(--label-size);
+  font-size: var(--t-label);
   line-height: 1.1;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -865,8 +886,65 @@ body.chips-in .chip:nth-child(4) { transition-delay: 0.54s; }
   margin: 0;
   font-family: var(--display);
   font-weight: 400;
-  font-size: clamp(17px, 1.9vw, 30px);
+  font-size: var(--t-heading);
   line-height: 1.1;
+}
+
+/* the pink sub-heading inside a block: Properties Panel, What Changed, … */
+.case-sublabel {
+  margin: 0 0 0.7em;
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: var(--t-label);
+  line-height: 1.1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* 03 — the panel on the left, the two branch cases on the right. The right rail
+   takes more width than the file gives it so its nodes read at the same size as
+   the anatomy node in 02 (10px), instead of half that. */
+.case-rails {
+  display: grid;
+  grid-template-columns: 18% minmax(0, 65%);
+  column-gap: 8%;
+  align-items: start;
+  margin-top: clamp(4px, 0.8vw, 12px);
+}
+
+.case-col {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.6vw, 24px);
+  min-width: 0;
+  /* a bare <figure> carries UA margins; the rails set their own spacing */
+  margin: 0;
+}
+
+.case-sub {
+  /* bare <figure>, same UA margins as the column above */
+  margin: 0;
+}
+
+.case-rails img,
+.case-sub img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* long labels are a pair now: truncated on the left, full on the right. Held at
+   the width where their type matches the anatomy node (10px) rather than the
+   full column, which would blow them up. */
+.case-sub--node img { max-width: 640px; }
+
+/* 04 — two even columns of closing copy */
+.case-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(18px, 3.5vw, 54px);
+  margin-top: clamp(4px, 0.8vw, 12px);
 }
 
 .case-num {
@@ -879,7 +957,7 @@ body.chips-in .chip:nth-child(4) { transition-delay: 0.54s; }
   font-family: var(--mono);
   font-size: 0.58em;
   letter-spacing: 0;
-  color: var(--ink);
+  color: var(--white);
   background: var(--accent);
 }
 
@@ -909,10 +987,10 @@ body.chips-in .chip:nth-child(4) { transition-delay: 0.54s; }
 }
 
 /* The drawing carries its own pink labels at 16.5px in a 1384px-wide frame, so
-   the figure is held at the width where those labels land on --label-size
+   the figure is held at the width where those labels land on --t-label
    instead of out-growing the panel's own labels. 1384 / 16.5 = 83.9. */
 .case-figure--inputs {
-  width: min(100%, calc(83.9 * var(--label-size)));
+  width: min(100%, calc(83.9 * var(--t-label)));
   margin-inline: auto;
 }
 
@@ -927,6 +1005,11 @@ body.chips-in .chip:nth-child(4) { transition-delay: 0.54s; }
 
 @media (max-width: 1000px) {
   .case-head { grid-template-columns: minmax(0, 1fr); }
+
+  .case-rails,
+  .case-split { grid-template-columns: minmax(0, 1fr); column-gap: 0; row-gap: clamp(16px, 3vw, 28px); }
+
+  .case-sub--node img { max-width: 100%; }
 
   .case-figure--hero {
     justify-self: stretch;
