@@ -720,7 +720,9 @@ body.chips-in .chip:nth-child(4) { transition-delay: 0.54s; }
   display: flex;
   flex-wrap: wrap;
   gap: 0.45em;
-  margin: auto 0 0;
+  /* sits at the bottom of the copy column, lifted so it lines up with the foot
+     of Operating Income in the chart rather than with the legend below it */
+  margin: auto 0 clamp(24px, 5cqw, 70px);
   padding: 0;
   list-style: none;
 }
@@ -764,12 +766,15 @@ body.chips-in .chip:nth-child(4) { transition-delay: 0.54s; }
   color: #111111;
 }
 
-/* the case study is long, so the card keeps a tight rhythm: padding and gaps
-   are what make a tall white block feel empty. The card is full-bleed — the
+/* the case study is long, so the card keeps an even rhythm between chapters and
+   a little more air at the foot than at the head. The card is full-bleed — the
    copy and the drawings are what fill it, with nothing pinned inside. */
 .panel--case .panel-card {
-  gap: clamp(14px, 1.7vw, 26px);
-  padding: clamp(18px, 2.4vw, 46px);
+  gap: clamp(30px, 3.5vw, 58px);
+  padding: clamp(22px, 2.9vw, 56px);
+  /* a touch more under the closing block, so the panel does not end on the
+     last line of copy */
+  padding-bottom: clamp(42px, 4.8vw, 88px);
 }
 
 /* title, intro and tags on the left, the value chart on the right.
@@ -1005,6 +1010,9 @@ body.chips-in .chip:nth-child(4) { transition-delay: 0.54s; }
 
 @media (max-width: 1000px) {
   .case-head { grid-template-columns: minmax(0, 1fr); }
+
+  /* stacked: the chips follow the copy directly, no lift to cancel */
+  .panel-tags { margin-bottom: 0; }
 
   .case-rails,
   .case-split { grid-template-columns: minmax(0, 1fr); column-gap: 0; row-gap: clamp(16px, 3vw, 28px); }
