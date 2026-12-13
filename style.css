@@ -1231,8 +1231,21 @@ body.chips-in .chip:nth-child(4) { transition-delay: 0.54s; }
   position: relative;
   width: clamp(90px, 10vw, 148px);
   aspect-ratio: 1.15 / 1;
-  background: var(--white);
-  border-radius: 46% 54% 52% 48% / 50% 46% 54% 50%;
+}
+
+/* The hub is the Oracle O, in the lime of the labels around it. The glyph fills
+   only ~71% of the SVG's square viewBox, so the mark is drawn wider than the hub
+   to bring the O itself back up to the hub's width; absolute positioning keeps
+   that oversize from stretching the hub's own box. */
+.diagram-mark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 141%;
+  height: auto;
+  display: block;
+  transform: translate(-50%, -50%);
+  color: var(--lime);
 }
 
 /* two stubs off the hub, meeting the buses at a right angle */
