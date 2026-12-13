@@ -230,11 +230,20 @@ body.chips-in .chip:nth-child(4) { transition-delay: 0.54s; }
   );
 }
 
-/* the layers sit behind the white card, each one step further out up-left */
-.frame:nth-child(1) { --c: var(--orange); z-index: 1; left: 0; top: 0; right: 0; bottom: 0; }
-.frame:nth-child(2) { --c: var(--pink);   z-index: 2; left: var(--o); top: var(--o); right: 0; bottom: 0; }
-.frame:nth-child(3) { --c: var(--lime);   z-index: 3; left: calc(2 * var(--o)); top: calc(2 * var(--o)); right: 0; bottom: 0; }
-.frame:nth-child(4) { --c: var(--purple); z-index: 4; left: calc(3 * var(--o)); top: calc(3 * var(--o)); right: 0; bottom: 0; }
+/* The four colour layers the white card sits on. They used to be empty divs;
+   they are one pseudo-element now, filled by an SVG that script.js generates
+   from the same pixel lattice — each layer needs its own stepped chamfer, which
+   CSS alone cannot give four boxes inside a single element. */
+.info-stack::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image: var(--offset-layers, none);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
 
 /* the info panel only ever cuts its top-right corner */
 .frame {

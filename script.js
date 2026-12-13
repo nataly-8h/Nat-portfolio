@@ -1239,6 +1239,58 @@
         pts.map((p) => p[0].toFixed(1) + "px " + p[1].toFixed(1) + "px").join(", ") +
         ")";
     }
+
+    /* The four colour layers the card sits on, each one --o further out up-left
+       than the last and each with its own pixel-stepped chamfer. They are drawn
+       as one generated SVG behind the card: a single pseudo-element cannot give
+       four separate boxes their own clip-path, and clipping one box would eat
+       the steps. Same lattice as the card, so the notch stays nested. */
+    const height = infoStack.offsetHeight;
+    /* --o is read off the card rather than off the custom property: a custom
+       property keeps its clamp() text, not a resolved length. The card's margin
+       is 4 × --o, and offsetLeft counts margin but not padding. */
+    const step = (infoFrames[0] ? infoFrames[0].offsetLeft : 0) / 4;
+    const palette = ["#ee8c39", "#e75ea0", "#c8f354", "#7449ef"]; // orange → purple
+    const shapes = [];
+
+    palette.forEach((fill, n) => {
+      const inset = step * n;
+      const w = width - inset;
+      const h = height - inset;
+      if (w <= 0 || h <= 0) return;
+
+      const pts = pixelChamferPolygon(
+        { x: 0, y: 0, w, h, cutX: w * frac.x, cutY: h * frac.y, bottomCut: false },
+        cell
+      );
+
+      // the layer starts at (inset, inset) inside the stack
+      const d =
+        "M" +
+        pts
+          .map((p) => (p[0] + inset).toFixed(1) + "," + (p[1] + inset).toFixed(1))
+          .join("L") +
+        "Z";
+      shapes.push('<path d="' + d + '" fill="' + fill + '"/>');
+    });
+
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="' +
+      width +
+      '" height="' +
+      height +
+      '" viewBox="0 0 ' +
+      width +
+      " " +
+      height +
+      '">' +
+      shapes.join("") +
+      "</svg>";
+
+    infoStack.style.setProperty(
+      "--offset-layers",
+      'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")'
+    );
   }
 
   /* The hairline between the columns runs from the top of the sidebar down to
